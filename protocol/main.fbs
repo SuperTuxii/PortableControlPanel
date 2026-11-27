@@ -1,0 +1,285 @@
+namespace ControlPanelProtocol;
+
+enum StyleKeys : uint8 {
+    // Special Keys
+    /// Set the style selector for which the following style data should be applied to (default is 0 / LV_PART_MAIN)
+    SetStyleSelector,
+    /// Consider transform_scale for number style keys
+    ConsiderScale,
+    // Number Keys
+    PadAll,
+    PadTop,
+    PadBottom,
+    PadLeft,
+    PadRight,
+    MarginAll,
+    MarginTop,
+    MarginBottom,
+    MarginLeft,
+    MarginRight,
+    BorderWidth,
+    OutlineWidth,
+    OutlinePad,
+    ShadowWidth,
+    ShadowOffsetX,
+    ShadowOffsetY,
+    ShadowSpread,
+    TextLetterSpace,
+    TextLineSpace,
+    TextOutlineStrokeWidth,
+    BlurRadius,
+    DropShadowRadius,
+    DropShadowOffsetX,
+    DropShadowOffsetY,
+    Width,
+    Height,
+    MinWidth,
+    MinHeight,
+    MaxWidth,
+    MaxHeight,
+    Length,
+    X,
+    Y,
+    TransformWidth,
+    TransformHeight,
+    TranslateX,
+    TranslateY,
+    TranslateRadial,
+    TranslateScale,
+    TranslateScaleX,
+    TranslateScaleY,
+    TransformRotation,
+    TransformPivotX,
+    TransformPivotY,
+    TransformSkewX,
+    TransformSkewY,
+    Radius,
+    RadiusOffset,
+    RotarySensitivity,
+    /// BackgroundGradLinearStartX, BackgroundGradRadialFocalX, BackgroundGradConicalCenterX
+    BackgroundGradParams1,
+    /// BackgroundGradLinearStartY, BackgroundGradRadialFocalY, BackgroundGradConicalCenterY
+    BackgroundGradParams2,
+    BackgroundGradLinearEndX,
+    BackgroundGradLinearEndY,
+    BackgroundGradRadialEndX,
+    BackgroundGradRadialEndY,
+    BackgroundGradRadialFocalRadius,
+    BackgroundGradRadialEndRadius,
+    // Color + Opacity Keys
+    BackgroundColor,
+    BackgroundGradColor,
+    BackgroundImageRecolor,
+    BorderColor,
+    OutlineColor,
+    ShadowColor,
+    TextColor,
+    TextOutlineStrokeColor,
+    DropShadowColor,
+    Recolor,
+    ImageRecolor,
+    // Number (16) Keys
+    BackgroundGradConicalStartAngle,
+    BackgroundGradConicalEndAngle,
+    // Byte Keys
+    BackgroundImageIndex,
+    BackgroundMainOpacity,
+    BackgroundMainStop,
+    BackgroundGradStop,
+    BackgroundImageOpacity,
+    FontSizeScaled,
+    Opacity,
+    OpacityLayered,
+    ColorFilterOpacity,
+    ImageOpacity,
+    // None Type Keys
+    BackgroundGradDirNone,
+    BackgroundGradDirVer,
+    BackgroundGradDirHor,
+    BackgroundGradDirLinear,
+    BackgroundGradDirRadial,
+    BackgroundGradDirConical,
+    BackgroundGradExtendPad,
+    BackgroundGradExtendRepeat,
+    BackgroundGradExtendReflect,
+    BorderSideNone,
+    BorderSideBottom,
+    BorderSideTop,
+    BorderSideLeft,
+    BorderSideRight,
+    BorderSideFull,
+    TextDecorNone,
+    TextDecorUnderline,
+    TextDecorStrikethrough,
+    TextAlignAuto,
+    TextAlignLeft,
+    TextAlignCenter,
+    TextAlignRight,
+    BlurBackdropOff,
+    BlurBackdropOn,
+    BlurQualityAuto,
+    BlurQualitySpeed,
+    BlurQualityPrecision,
+    DropShadowQualityAuto,
+    DropShadowQualitySpeed,
+    DropShadowQualityPrecision,
+    AlignTopLeft,
+    AlignTopMid,
+    AlignTopRight,
+    AlignBottomLeft,
+    AlignBottomMid,
+    AlignBottomRight,
+    AlignLeftMid,
+    AlignRightMid,
+    AlignCenter,
+    AlignTransformPivot,
+    AlignTransformPivotAll,
+    AlignTransformPivotEvent,
+    AlignTransformPivotAllEvent,
+    FontMontserrat14,
+    FontMontserrat48,
+    BackgroundImageTiledOff,
+    BackgroundImageTiledOn,
+    ClipCornerOff,
+    ClipCornerOn,
+    ColorFilterUnset,
+    ColorFilterShade,
+    BlendModeNormal,
+    BlendModeAdditive,
+    BlendModeSubtractive,
+    BlendModeMultiply,
+    BlendModeDifference,
+    BaseDirLTR,
+    BaseDirRTL,
+    BaseDirAuto,
+}
+
+union Data {
+    ErrorMessage,
+    PanelInfoRequest,
+    PanelInfoReply,
+    SetBacklightBrightness,
+    CGSetLayout,
+    CGSetPadding,
+    CGTestFill,
+    CGClear,
+    CGSetScreenStyle,
+    CGResetScreenStyle,
+    CGChangeWidgetPosSize,
+    CGRemoveWidget,
+    CGSetWidgetStyle,
+    CGResetWidgetStyle,
+    CGEventSubscribe,
+    CGAddButton,
+    CGSubText,
+    CGSubImage,
+}
+
+table Command {
+    data        : Data;
+    stream_id   : uint8;
+}
+
+enum ErrorCodes : uint16 {
+    None,
+    NotSupported,
+    NotFound,
+    NotAllowed,
+}
+table ErrorMessage {
+    code    : ErrorCodes;
+    message : string;
+}
+
+table PanelInfoRequest {}
+table PanelInfoReply {
+    width  : uint16;
+    height : uint16;
+}
+
+table SetBacklightBrightness {
+    /// Brightness Value 0-1023
+    brightness : uint16;
+}
+
+/// The Layout should only have a max. of 256 cells since the indices are uint8 types
+table CGSetLayout {
+    /// Row Count - 1 (1-256 Rows)
+    rows    : uint8;
+    /// Column Count - 1 (1-256 Columns)
+    columns : uint8;
+}
+table CGSetPadding {
+    outer  : int32;
+    row    : int32;
+    column : int32;
+}
+table CGTestFill {}
+table CGClear {}
+table CGSetScreenStyle {
+    /// StyleKeys to apply with data depending on the StyleKey
+    style_keys      : [StyleKeys];
+    /// Data for Number StyleKeys, Color + Opacity StyleKeys and StyleSelector StyleKey
+    data_4bytes     : [int32];
+    /// Data for Number (16) StyleKeys
+    data_2bytes     : [int16];
+    /// Data for Byte StyleKeys
+    data_byte       : [uint8];
+}
+table CGResetScreenStyle {
+    /// LVGL Style Selector (0xFFFFFFFF to reset all screen styles)
+    style_selector  : uint32;
+}
+
+table CGChangeWidgetPosSize {
+    /// Cell index of the widget to change
+    index       : uint8;
+    /// The new cell index of the top left corner of the widget
+    new_index1   : uint8;
+    /// The new cell index of the bottom right corner of the widget
+    new_index2   : uint8;
+}
+table CGRemoveWidget {
+    /// Cell index
+    index       : uint8;
+    /// Sub child index (0 is main widget)
+    sub_index    : uint8;
+}
+table CGSetWidgetStyle {
+    /// Cell index
+    index       : uint8;
+    /// Sub child index (0 is main widget)
+    sub_index    : uint8;
+    // TODO: Create Style Data and add here
+}
+table CGResetWidgetStyle {
+    /// Cell index
+    index           : uint8;
+    /// Sub child index (0 is main widget)
+    sub_index        : uint8;
+    /// LVGL Style Selector (0xFFFFFFFF to reset all screen styles)
+    style_selector   : uint32;
+}
+table CGEventSubscribe {
+    /// Cell index
+    index           : uint8;
+    /// Sub child index (0 is main widget)
+    sub_index        : uint8;
+    /// StyleKeys to apply with data depending on the StyleKey
+    style_keys      : [StyleKeys];
+    /// Data for Number StyleKeys, Color + Opacity StyleKeys and StyleSelector StyleKey
+    data_4bytes     : [int32];
+    /// Data for Number (16) StyleKeys
+    data_2bytes     : [int16];
+    /// Data for Byte StyleKeys
+    data_byte       : [uint8];
+}
+
+table CGAddButton {
+}
+table CGSubText {
+}
+table CGSubImage {
+}
+
+root_type Command;

@@ -4,6 +4,10 @@
 #include "esp_lcd_touch_gt911.h"
 #include "esp_err.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define CONFIG_USE_DMA2D_COPY_FRAME     1
 
 #define MIPI_DSI_PHY_PWR_LDO_CHAN       3
@@ -118,5 +122,9 @@ esp_err_t display_backlight_on();
 esp_lcd_panel_io_handle_t display_get_mipi_dpi_io();
 esp_lcd_panel_handle_t display_get_panel_handle();
 esp_lcd_touch_handle_t touch_get_tp_handle();
+
+#ifdef __cplusplus
+} /*extern "C"*/
+#endif
 
 #endif //CONTROL_PANEL_FIRMWARE_DISPLAY_DRIVER_H

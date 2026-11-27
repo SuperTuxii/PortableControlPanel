@@ -7,10 +7,10 @@ set(CMAKE_AUTOMOC ON)
 set(QT_QML_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/qml")
 set(LVGL_DIR "${CMAKE_SOURCE_DIR}/lvgl_sim_qt/lvgl")
 
-find_package(Qt6 REQUIRED COMPONENTS Core Quick Widgets SerialPort)
+find_package(Qt6 REQUIRED COMPONENTS Core Quick Widgets Network)
 
 add_subdirectory(lvgl_sim)
-add_subdirectory(${CMAKE_SOURCE_DIR}/../firmware/main lv_control_grid_lib)
+add_subdirectory(${CMAKE_SOURCE_DIR}/../firmware/main panel)
 
 qt_standard_project_setup(REQUIRES 6.8)
 
@@ -18,22 +18,26 @@ qt_add_executable(ControlPanelSoftwareApp
         src/main.cpp
 )
 
-file(GLOB qml_files
-        RELATIVE ${PROJECT_SOURCE_DIR}
-        "src/qml/*.qml"
-)
-file(GLOB menu_values
-        RELATIVE ${PROJECT_SOURCE_DIR}
-        "src/qml/menuValues/*.qml"
-)
-file(GLOB sub_widget_values
-        RELATIVE ${PROJECT_SOURCE_DIR}
-        "src/qml/subWidgetValues/*.qml"
-)
-file(GLOB source_files
-        RELATIVE ${PROJECT_SOURCE_DIR}
-        "src/cpp/*.h"
-        "src/cpp/*.cpp"
+#file(GLOB qml_files
+#        RELATIVE ${PROJECT_SOURCE_DIR}
+#        "src/qml/*.qml"
+#)
+#file(GLOB menu_values
+#        RELATIVE ${PROJECT_SOURCE_DIR}
+#        "src/qml/menuValues/*.qml"
+#)
+#file(GLOB sub_widget_values
+#        RELATIVE ${PROJECT_SOURCE_DIR}
+#        "src/qml/subWidgetValues/*.qml"
+#)
+#file(GLOB source_files
+#        RELATIVE ${PROJECT_SOURCE_DIR}
+#        "src/cpp/*.h"
+#        "src/cpp/*.cpp"
+#)
+set(source_files
+        "src/cpp/PanelManager.h" "src/cpp/PanelManager.cpp"
+        "src/cpp/SoftwareConnection.h" "src/cpp/SoftwareConnection.cpp"
 )
 set(toastify_files
         "toastify/Toastify.qml"
@@ -82,7 +86,7 @@ set_target_properties(ControlPanelSoftwareApp PROPERTIES
 )
 
 target_link_libraries(ControlPanelSoftwareApp
-    PRIVATE Qt6::Core Qt6::Quick Qt6::Widgets Qt6::SerialPort lvgl_simplugin lv_control_grid_lib
+    PRIVATE Qt6::Core Qt6::Quick Qt6::Widgets Qt6::Network lvgl_simplugin panel_lib
 )
 
 include(GNUInstallDirs)

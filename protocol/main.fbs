@@ -1,0 +1,388 @@
+namespace ControlPanelProtocol;
+
+enum WidgetTypes : uint8 {
+    Button,
+}
+
+enum SubWidgetTypes : uint8 {
+    Text,
+    Image,
+}
+
+enum ImageFormats : uint8 {
+    /// LV_COLOR_FORMAT_UNKNOWN
+    Unknown                 = 0,
+    /*/// LV_COLOR_FORMAT_I1
+    Mono                    = 0x07,
+    /// LV_COLOR_FORMAT_I8
+    Indexed8                = 0x0A,*/
+    /// LV_COLOR_FORMAT_A8
+    Alpha8                  = 0x0E,
+    /// LV_COLOR_FORMAT_RGB565
+    RGB16                   = 0x12,
+    /*/// LV_COLOR_FORMAT_RGB888
+    RGB888                  = 0x0F,*/
+    /// LV_COLOR_FORMAT_ARGB8888
+    ARGB32                  = 0x10,
+    /// LV_COLOR_FORMAT_XRGB8888
+    RGB32                   = 0x11,
+    /// LV_COLOR_FORMAT_ARGB8888_PREMULTIPLIED
+    ARGB32_Premultiplied    = 0x1A,
+}
+
+enum StyleKeys : uint8 {
+    // Special Keys
+    /// Set the style selector for which the following style data should be applied to (default is 0 / LV_PART_MAIN)
+    SetStyleSelector,
+    /// Consider transform_scale for number style keys (consider for next style key)
+    ConsiderScale,
+    // Number Keys
+    PadAll,
+    PadTop,
+    PadBottom,
+    PadLeft,
+    PadRight,
+    MarginAll,
+    MarginTop,
+    MarginBottom,
+    MarginLeft,
+    MarginRight,
+    BorderWidth,
+    OutlineWidth,
+    OutlinePad,
+    /// incompatible with transform_scale
+    ShadowWidth,
+    /// incompatible with transform_scale
+    ShadowOffsetX,
+    /// incompatible with transform_scale
+    ShadowOffsetY,
+    /// incompatible with transform_scale
+    ShadowSpread,
+    TextLetterSpace,
+    TextLineSpace,
+    TextOutlineStrokeWidth,
+    BlurRadius,
+    DropShadowRadius,
+    DropShadowOffsetX,
+    DropShadowOffsetY,
+    Width,
+    Height,
+    MinWidth,
+    MinHeight,
+    MaxWidth,
+    MaxHeight,
+    Length,
+    X,
+    Y,
+    /// doesn't work with TransformScaleX/Y
+    TransformWidth,
+    /// doesn't work with TransformScaleX/Y
+    TransformHeight,
+    TranslateX,
+    TranslateY,
+    TranslateRadial,
+    TranslateScale,
+    TransformScaleX,
+    TransformScaleY,
+    TransformRotation,
+    /// will be automatically set according to align when the width changes when TransformScaleX is set
+    TransformPivotX,
+    /// will be automatically set according to align when the height changes when TransformScaleY is set
+    TransformPivotY,
+    TransformSkewX,
+    TransformSkewY,
+    /// 0x7FFF for max radius
+    Radius,
+    RadiusOffset,
+    RotarySensitivity,
+    /// BackgroundGradLinearStartX, BackgroundGradRadialFocalX, BackgroundGradConicalCenterX
+    BackgroundGradParams1,
+    /// BackgroundGradLinearStartY, BackgroundGradRadialFocalY, BackgroundGradConicalCenterY
+    BackgroundGradParams2,
+    BackgroundGradLinearEndX,
+    BackgroundGradLinearEndY,
+    BackgroundGradRadialEndX,
+    BackgroundGradRadialEndY,
+    BackgroundGradRadialFocalRadius,
+    BackgroundGradRadialEndRadius,
+    // Color + Opacity Keys
+    BackgroundColor,
+    BackgroundGradColor,
+    BackgroundImageRecolor,
+    BorderColor,
+    OutlineColor,
+    /// incompatible with transform_scale
+    ShadowColor,
+    TextColor,
+    TextOutlineStrokeColor,
+    DropShadowColor,
+    Recolor,
+    ImageRecolor,
+    // Number (16) Keys
+    BackgroundGradConicalStartAngle,
+    BackgroundGradConicalEndAngle,
+    // Byte Keys
+    BackgroundImageIndex,
+    BackgroundMainOpacity,
+    BackgroundMainStop,
+    BackgroundGradStop,
+    BackgroundImageOpacity,
+    /// Makes it possible to set any font size.
+    /// This uses the `LV_FONT_MONTSERRAT_48` font and scales it up or down using transform_scale.
+    /// This has to be applied directly to the label using the correct sub index!
+    /// (Scaling will automatically be applied to any part)
+    FontSizeScaled,
+    Opacity,
+    OpacityLayered,
+    ColorFilterOpacity,
+    ImageOpacity,
+    // None Type Keys
+    BackgroundGradDirNone,
+    BackgroundGradDirVer,
+    BackgroundGradDirHor,
+    BackgroundGradDirLinear,
+    BackgroundGradDirRadial,
+    BackgroundGradDirConical,
+    BackgroundGradExtendPad,
+    BackgroundGradExtendRepeat,
+    BackgroundGradExtendReflect,
+    BorderSideNone,
+    BorderSideBottom,
+    BorderSideTop,
+    BorderSideLeft,
+    BorderSideRight,
+    BorderSideFull,
+    TextDecorNone,
+    TextDecorUnderline,
+    TextDecorStrikethrough,
+    TextAlignAuto,
+    TextAlignLeft,
+    TextAlignCenter,
+    TextAlignRight,
+    BlurBackdropOff,
+    BlurBackdropOn,
+    BlurQualityAuto,
+    BlurQualitySpeed,
+    BlurQualityPrecision,
+    DropShadowQualityAuto,
+    DropShadowQualitySpeed,
+    DropShadowQualityPrecision,
+    AlignTopLeft,
+    AlignTopMid,
+    AlignTopRight,
+    AlignBottomLeft,
+    AlignBottomMid,
+    AlignBottomRight,
+    AlignLeftMid,
+    AlignRightMid,
+    AlignCenter,
+    /// align TransformPivot forced
+    AlignTransformPivot,
+    /// add event for size change with align TransformPivot forced (all style selectors)
+    AlignTransformPivotEvent,
+    /// remove event for size change with align TransformPivot forced (from style key AlignTransformPivotEvent)
+    AlignTransformPivotEventRemove,
+    /// also resets TransformScale in case scaled font was used before
+    FontMontserrat14,
+    /// also resets TransformScale in case scaled font was used before
+    FontMontserrat48,
+    BackgroundImageTiledOff,
+    BackgroundImageTiledOn,
+    ClipCornerOff,
+    ClipCornerOn,
+    ColorFilterUnset,
+    /// Shading using lv_color_filter_shade
+    ColorFilterShade,
+    BlendModeNormal,
+    BlendModeAdditive,
+    BlendModeSubtractive,
+    BlendModeMultiply,
+    BlendModeDifference,
+    BaseDirLTR,
+    BaseDirRTL,
+    BaseDirAuto,
+}
+
+enum EventType : uint8 {
+}
+
+union Data {
+    ErrorMessage,
+    PanelInfoRequest,
+    PanelInfoReply,
+    SetBacklightBrightness,
+    CGSetLayout,
+    CGSetPadding,
+    CGSetScreenStyle,
+    CGResetScreenStyle,
+    CGAddImage,
+    CGModifyImage,
+    CGRemoveImage,
+    CGTestFill,
+    CGClear,
+    CGChangeWidgetPosSize,
+    CGRemoveWidget,
+    CGSetWidgetStyle,
+    CGResetWidgetStyle,
+    CGEventSubscribe,
+    CGAddButton,
+    CGSubWidgetReply,
+    CGSubText,
+    CGSubImage,
+}
+
+table Command {
+    data        : Data;
+    stream_id   : uint8;
+}
+
+enum ErrorCodes : uint16 {
+    None,
+    NotSupported,
+    NotFound,
+    NotAllowed,
+}
+table ErrorMessage {
+    code    : ErrorCodes;
+    message : string;
+}
+
+table PanelInfoRequest {}
+table PanelInfoReply {
+    width  : uint16;
+    height : uint16;
+}
+
+table SetBacklightBrightness {
+    /// Brightness Value 0-1023
+    brightness : uint16;
+}
+
+/// The Layout should only have a max. of 256 cells since the indices are uint8 types
+table CGSetLayout {
+    /// Row Count - 1 (1-256 Rows)
+    rows    : uint8;
+    /// Column Count - 1 (1-256 Columns)
+    columns : uint8;
+}
+table CGSetPadding {
+    outer  : int32;
+    row    : int32;
+    column : int32;
+}
+table CGSetScreenStyle {
+    /// StyleKeys to apply with data depending on the StyleKey
+    style_keys      : [StyleKeys];
+    /// Data for Number StyleKeys, Color + Opacity StyleKeys and StyleSelector StyleKey
+    data_4bytes     : [int32];
+    /// Data for Number (16) StyleKeys
+    data_2bytes     : [int16];
+    /// Data for Byte StyleKeys
+    data_byte       : [uint8];
+}
+table CGResetScreenStyle {
+    /// LVGL Style Selector (0xFFFFFFFF to reset all screen styles)
+    style_selector  : uint32;
+}
+
+table CGAddImage {
+    /// The index of the image to add. If an image already exists, it will be removed first.
+    index       : uint8;
+    /// Format of the image
+    format      : ImageFormats;
+    /// Width of the image
+    width       : uint16;
+    /// Height of the image
+    height      : uint16;
+    /// Raw image data in the given format
+    data        : [uint8];
+}
+table CGModifyImage {
+    /// Index of the image to modify
+    index       : uint8;
+    /// Start pixel index
+    start_pixel : uint32;
+    /// Raw image data that starts replacing the data at the given pixel index
+    data        : [uint8];
+}
+table CGRemoveImage {
+    /// Index of the image to remove
+    index       : uint8;
+}
+
+table CGTestFill {}
+table CGClear {}
+
+table CGChangeWidgetPosSize {
+    /// Cell index of the widget to change
+    index       : uint8;
+    /// The new cell index of the top left corner of the widget
+    new_index1   : uint8;
+    /// The new cell index of the bottom right corner of the widget
+    new_index2   : uint8;
+}
+table CGRemoveWidget {
+    /// Cell index
+    index       : uint8;
+    /// Sub child index (0 is main widget)
+    sub_index    : uint8;
+}
+table CGSetWidgetStyle {
+    /// Cell index
+    index       : uint8;
+    /// Sub child index (0 is main widget)
+    sub_index    : uint8;
+    /// StyleKeys to apply with data depending on the StyleKey
+    style_keys      : [StyleKeys];
+    /// Data for Number StyleKeys, Color + Opacity StyleKeys and StyleSelector StyleKey
+    data_4bytes     : [int32];
+    /// Data for Number (16) StyleKeys
+    data_2bytes     : [int16];
+    /// Data for Byte StyleKeys
+    data_byte       : [uint8];
+}
+table CGResetWidgetStyle {
+    /// Cell index
+    index           : uint8;
+    /// Sub child index (0 is main widget)
+    sub_index        : uint8;
+    /// LVGL Style Selector (0xFFFFFFFF to reset all screen styles)
+    style_selector   : uint32;
+}
+table CGEventSubscribe {
+    /// Cell index
+    index           : uint8;
+    /// Event Action
+    event_type      : EventType;
+}
+
+table CGAddButton {
+    /// Cell start index (inclusive)
+    start_index     : uint8;
+    /// Cell end index (inclusive)
+    end_index       : uint8;
+}
+table CGSubWidgetReply {
+    /// Cell index
+    index           : uint8;
+    /// Sub child index (0 will create new)
+    sub_index       : uint8;
+}
+table CGSubText {
+    /// Cell index
+    index           : uint8;
+    /// Sub child index (0 will create new)
+    sub_index       : uint8;
+    /// The text of the sub widget
+    text            : string;
+}
+table CGSubImage {
+    /// Cell index
+    index           : uint8;
+    /// Sub child index (0 will create new)
+    sub_index       : uint8;
+    /// Image index
+    image_index     : uint8;
+}
+
+root_type Command;

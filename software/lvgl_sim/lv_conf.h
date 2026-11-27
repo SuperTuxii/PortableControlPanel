@@ -1442,7 +1442,7 @@
 #endif
 
 /** Enable or disable for external data and destructor function */
-#define LV_USE_EXT_DATA   0
+#define LV_USE_EXT_DATA   1
 
 /*=====================
 * BUILD OPTIONS

@@ -1,1 +1,4 @@
 *.FCBak
+.idea
+firmware/.idea
+software/.idea

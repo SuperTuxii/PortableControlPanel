@@ -1,0 +1,110 @@
+namespace ControlPanelProtocol;
+
+union Data {
+    ErrorMessage,
+    PanelInfoRequest,
+    PanelInfoReply,
+    SetBacklightBrightness,
+    CGSetLayout,
+    CGSetPadding,
+    CGTestFill,
+    CGClear,
+    CGAddButton,
+    CGSubText,
+    CGSubImage,
+    CGSetScreenStyle,
+    CGResetScreenStyle,
+    CGChangeWidgetPosSize,
+    CGRemoveWidget,
+    CGSetWidgetStyle,
+    CGResetWidgetStyle,
+    CGEventSubscribe,
+}
+
+table Command {
+    data        : Data;
+    streamId   : uint8;
+}
+
+enum ErrorCodes : uint16 {
+    None,
+    NotSupported,
+    NotFound,
+    NotAllowed,
+}
+table ErrorMessage {
+    code    : ErrorCodes;
+    message : string;
+}
+
+table PanelInfoRequest {}
+table PanelInfoReply {
+    width  : uint16;
+    height : uint16;
+}
+
+table SetBacklightBrightness {
+    /// Brightness Value 0-1023
+    brightness : uint16;
+}
+
+/// The Layout should only have a max. of 256 cells since the indices are uint8 types
+table CGSetLayout {
+    /// Row Count - 1 (1-256 Rows)
+    rows    : uint8;
+    /// Column Count - 1 (1-256 Columns)
+    columns : uint8;
+}
+table CGSetPadding {
+    outer  : int32;
+    row    : int32;
+    column : int32;
+}
+table CGTestFill {}
+table CGClear {}
+table CGSetScreenStyle {
+    // TODO: Create Style Data and add here
+}
+table CGResetScreenStyle {
+    /// LVGL Style Selector (0xFFFFFFFF to reset all screen styles)
+    styleSelector : uint32;
+}
+
+table CGChangeWidgetPosSize {
+    /// Cell index of the widget to change
+    index       : uint8;
+    /// The new cell index of the top left corner of the widget
+    newIndex1   : uint8;
+    /// The new cell index of the bottom right corner of the widget
+    newIndex2   : uint8;
+}
+table CGRemoveWidget {
+    /// Cell index
+    index       : uint8;
+    /// Sub child index (0 is main widget)
+    subIndex    : uint8;
+}
+table CGSetWidgetStyle {
+    /// Cell index
+    index       : uint8;
+    /// Sub child index (0 is main widget)
+    subIndex    : uint8;
+    // TODO: Create Style Data and add here
+}
+table CGResetWidgetStyle {
+    /// Cell index
+    index           : uint8;
+    /// Sub child index (0 is main widget)
+    subIndex        : uint8;
+    /// LVGL Style Selector (0xFFFFFFFF to reset all screen styles)
+    styleSelector   : uint32;
+}
+table CGEventSubscribe {
+    /// Cell index
+    index           : uint8;
+    /// Sub child index (0 is main widget)
+    subIndex        : uint8;
+    // TODO: Add Event Types and add here
+}
+
+root_type Command;

@@ -7,6 +7,7 @@ I made this since my light switch is quite far from my bed and it's always annoy
 
 - [ ] Switch Protocol to [Flatbuffers](https://flatbuffers.dev/)
 - [ ] Switch Firmware to C++
+- [ ] Separate Server and User Interface Functionality from Software
 
 # Images
 ## Panel
